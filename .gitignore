@@ -1,0 +1,22 @@
+# Datasets
+data/
+
+# Model weights
+*.pt
+*.pth
+
+# Training outputs
+runs/
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Environments
+venv/
+.venv/
+.env
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
