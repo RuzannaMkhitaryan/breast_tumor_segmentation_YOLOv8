@@ -137,7 +137,26 @@ Evaluated on the held-out **test split (97 images)** with the best checkpoint (Y
 | Benign | 0.817 | 0.752 |
 | Malignant | 0.709 | 0.602 |
 
-Training curves, the Dice distribution and the best/worst prediction examples are shown in the outputs of the [training notebook](notebooks/YOLOv8_training_evaluation.ipynb).
+### Figures
+
+**Training curves** (validation metrics per epoch)
+
+![Training curves](results/figures/training_curves.png)
+
+**Dice distribution and Dice by tumor size** (test split)
+
+![Dice distribution](results/figures/dice_distribution.png)
+![Dice by tumor size](results/figures/dice_by_size.png)
+
+**Best predictions** (green = ground truth, red = prediction)
+
+![Best predictions](results/figures/best_test.png)
+
+**Worst predictions**
+
+![Worst predictions](results/figures/worst_test.png)
+
+Full outputs are in the [training notebook](notebooks/YOLOv8_training_evaluation.ipynb).
 
 ### Observations
 
@@ -145,6 +164,7 @@ Training curves, the Dice distribution and the best/worst prediction examples ar
 - **The model is conservative.** Precision (0.92) is higher than recall (0.79): it more often misses a tumor or part of one than it predicts a tumor where there is none. Four test images received no prediction at all.
 - **Benign tumors scored higher than malignant ones** (Dice 0.82 vs 0.71). Malignant tumors are larger on average, and a likely contributing factor is their more irregular shape, but this was not tested here.
 - **Tumor size does not explain the failures on its own.** The rank correlation between tumor size and Dice is weak (Spearman -0.09). In the size analysis only 4 of 97 test images fall in the "small" bucket, so conclusions about small tumors are not reliable.
+- **Training was stable after an early spike.** Validation loss jumps in the first few epochs, then flattens while training loss keeps falling, a sign of mild overfitting on a small dataset. Validation mAP was still creeping up at epoch 100, so the early-stopping patience was never triggered.
 - **Validation scores were higher than test scores** (mask mAP@0.5 0.911 vs 0.846). The validation split was used to select the best checkpoint, so the test numbers are the more honest estimate.
 
 ## Limitations
