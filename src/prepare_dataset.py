@@ -58,15 +58,15 @@ def build_dataframe(data_root):
             rows.append(dict(cls=cls, image=img_path,masks=masks,n_masks=len(masks),h=h,w=w,md5=file_md5(img_path)))
     return pd.DataFrame(rows)
 
-def load_segmentation_table(data_root,drop_dublicates=True):
+def load_segmentation_table(data_root,drop_duplicates=True):
     """Table of images usable for segmentation (benign/malignant with at least one mask)"""
     df=build_dataframe(data_root)
     df=df[df.cls.isin(TUMOR_CLASSES) & (df.n_masks>0)]
-    if drop_dublicates:
+    if drop_duplicates:
         before=len(df)
-        df=df.drop_dublicates(subset='md5',keep='first') 
-        print(f'Dropped {before-len(df)} ecsact dublicate image(s)')
-        return df.reset_index(drop=True)
+        df=df.drop_duplicates(subset='md5',keep='first') 
+        print(f'Dropped {before-len(df)} ecsact duplicate image(s)')
+    return df.reset_index(drop=True)
 
 #Mask -> YOLO polygon conversion
 def merge_masks(mask_paths,shape):
@@ -84,7 +84,7 @@ def mask_to_yolo_polygons(mask,min_area=30):
     """Binary mask -> list of YOLO label lines: 'class x1 y1 x2 y2...' (coords normalized 0-1)"""
     h,w=mask.shape
     # findContours traces the outline of every white blob; RETR_EXTERNAL ignores holes inside blobs
-    contours,_=cv2.findContours(mask,cv2.RETR_external,cv2.CHAIN_APPROX_SIMPLE)
+    contours,_=cv2.findContours(mask,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)
     lines=[]
     for c in contours:
         if cv2.contourArea(c)<min_area or len(c)<3: #ignore tiny noise blobs
@@ -92,7 +92,7 @@ def mask_to_yolo_polygons(mask,min_area=30):
         pts=c.reshape(-1,2).astype(float)
         pts[:,0]/=w #normalize x by the image width
         pts[:,1]/=h #normalize y by the image height
-        lines.append('0'+''.join(f'{v:.6f}' for v in pts.flatten())) 
+        lines.append('0 '+' '.join(f'{v:.6f}' for v in pts.flatten())) 
     return lines
 
 def make_stem(cls,img_path):
