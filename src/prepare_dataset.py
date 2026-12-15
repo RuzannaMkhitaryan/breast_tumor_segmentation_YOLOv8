@@ -71,7 +71,7 @@ def load_segmentation_table(data_root,drop_dublicates=True):
 #Mask -> YOLO polygon conversion
 def merge_masks(mask_paths,shape):
     """Union of all mask files of one image to a single binary mask (values 0 or 255)"""
-    merged=np.zeros(shape,stype=np.uint8)
+    merged=np.zeros(shape,dtype=np.uint8)
     for mp in mask_paths:
         m=cv2.imread(mp,cv2.IMREAD_GRAYSCALE)
         if m.shape!=tuple(shape):
@@ -82,7 +82,7 @@ def merge_masks(mask_paths,shape):
 
 def mask_to_yolo_polygons(mask,min_area=30):
     """Binary mask -> list of YOLO label lines: 'class x1 y1 x2 y2...' (coords normalized 0-1)"""
-    h.w=mask.shape
+    h,w=mask.shape
     # findContours traces the outline of every white blob; RETR_EXTERNAL ignores holes inside blobs
     contours,_=cv2.findContours(mask,cv2.RETR_external,cv2.CHAIN_APPROX_SIMPLE)
     lines=[]
